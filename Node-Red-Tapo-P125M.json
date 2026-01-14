@@ -1,0 +1,199 @@
+[
+    {
+        "id": "0c0b0a0908070605",
+        "type": "tab",
+        "label": "Tapo P125M - Demo ON/OFF/STATUS",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "1111111111111111",
+        "type": "inject",
+        "z": "0c0b0a0908070605",
+        "name": "ON",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 120,
+        "y": 80,
+        "wires": [
+            [
+                "2222222222222222"
+            ]
+        ]
+    },
+    {
+        "id": "3333333333333333",
+        "type": "inject",
+        "z": "0c0b0a0908070605",
+        "name": "OFF",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 120,
+        "y": 130,
+        "wires": [
+            [
+                "4444444444444444"
+            ]
+        ]
+    },
+    {
+        "id": "5555555555555555",
+        "type": "inject",
+        "z": "0c0b0a0908070605",
+        "name": "STATUS",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 180,
+        "wires": [
+            [
+                "6666666666666666"
+            ]
+        ]
+    },
+    {
+        "id": "2222222222222222",
+        "type": "exec",
+        "z": "0c0b0a0908070605",
+        "command": "bash -lc 'source /opt/tapo/.env && node /opt/tapo/tapo.js on'",
+        "addpay": false,
+        "append": "",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": true,
+        "oldrc": false,
+        "name": "Tapo ON",
+        "x": 360,
+        "y": 80,
+        "wires": [
+            [
+                "7777777777777777"
+            ],
+            [
+                "aaaaaaaaaaaaaaaa"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "4444444444444444",
+        "type": "exec",
+        "z": "0c0b0a0908070605",
+        "command": "bash -lc 'source /opt/tapo/.env && node /opt/tapo/tapo.js off'",
+        "addpay": false,
+        "append": "",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": true,
+        "oldrc": false,
+        "name": "Tapo OFF",
+        "x": 360,
+        "y": 130,
+        "wires": [
+            [
+                "7777777777777777"
+            ],
+            [
+                "aaaaaaaaaaaaaaaa"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "6666666666666666",
+        "type": "exec",
+        "z": "0c0b0a0908070605",
+        "command": "bash -lc 'source /opt/tapo/.env && node /opt/tapo/tapo.js status'",
+        "addpay": false,
+        "append": "",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": true,
+        "oldrc": false,
+        "name": "Tapo STATUS",
+        "x": 370,
+        "y": 180,
+        "wires": [
+            [
+                "7777777777777777"
+            ],
+            [
+                "aaaaaaaaaaaaaaaa"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "7777777777777777",
+        "type": "function",
+        "z": "0c0b0a0908070605",
+        "name": "Buffer stdout until JSON complete",
+        "func": "const key = \"tapo_buf_\" + (msg._msgid || \"x\");\nlet buf = flow.get(key) || \"\";\nbuf += (typeof msg.payload === \"string\" ? msg.payload : \"\");\nflow.set(key, buf);\n\n// Emit only when it looks like a full JSON object\nif (buf.trim().endsWith(\"}\")) {\n  flow.set(key, \"\");\n  msg.payload = buf.trim();\n  return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 650,
+        "y": 130,
+        "wires": [
+            [
+                "8888888888888888"
+            ]
+        ]
+    },
+    {
+        "id": "8888888888888888",
+        "type": "json",
+        "z": "0c0b0a0908070605",
+        "name": "Parse JSON",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 910,
+        "y": 120,
+        "wires": [
+            [
+                "9999999999999999"
+            ]
+        ]
+    },
+    {
+        "id": "9999999999999999",
+        "type": "debug",
+        "z": "0c0b0a0908070605",
+        "name": "Result",
+        "active": true,
+        "tosidebar": true,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.device_on",
+        "statusType": "msg",
+        "x": 1130,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "aaaaaaaaaaaaaaaa",
+        "type": "debug",
+        "z": "0c0b0a0908070605",
+        "name": "stderr",
+        "active": true,
+        "tosidebar": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 640,
+        "y": 220,
+        "wires": []
+    }
+]
